@@ -24,7 +24,9 @@ Die Anwendung verbindet einen archivierten Java-Desktopstand und dessen Musterda
 > [!NOTE]
 > Das Projekt ist eine technische und akademische Referenzanwendung. Es ist keine zertifizierte Vermessungssoftware und ersetzt weder die fachliche Prüfung der Messdaten noch die unabhängige Beurteilung einer realen Ausgleichung.
 
-**Inhalt:** [Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Beispielergebnis](#java-referenzbeispiel) · [Technologie](#technologie) · [Entwicklung](#entwicklung) · [Grenzen](#fachliche-grenzen) · [Lizenz](#lizenz)
+**Inhalt:** [Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Beispielergebnis](#java-referenzbeispiel) · [Technologie](#technologie) · [Architektur](#architektur) · [Entwicklung](#entwicklung) · [Grenzen](#fachliche-grenzen) · [Lizenz](#lizenz)
+
+**Themen:** Photogrammetrie · Bündelblockausgleichung · Geodäsie · Ausgleichungsrechnung · Computer Vision · React · TypeScript · Vite · **Lizenz:** [Apache License 2.0](LICENSE)
 
 ## Live-Demo
 
@@ -290,6 +292,26 @@ python -m sphinx -W --keep-going -b html docs docs\_build\html
 
 Die React-Einstiegskomponente bindet das Markup aus `src/legacy-view.html` ein. `app.js` behandelt Oberfläche, Dateiimport, Beispieldatensätze und Export. `src/solver.ts` enthält die aktive numerische Ausgleichung. Der frühere Java-Desktopstand liegt archiviert unter `legacy/java/`; er wird weder gebaut noch von der Webanwendung ausgeführt.
 
+```mermaid
+flowchart LR
+  Inputs["Java-Musterdaten oder lokale TXT-Dateien"] --> UI["React-Oberfläche"]
+  UI --> Solver["TypeScript-Solver"]
+  Solver --> Results["Ergebnisansicht"]
+  Results --> CSV["CSV-Bericht"]
+  UI <--> Memory["Browser-Arbeitsspeicher"]
+
+  Main["Branch main"] --> Actions["GitHub Actions<br/>Lint · Typecheck · Tests · Build"]
+  Actions --> Build["Vite-Produktionsbuild"]
+  Build --> DeployBranch["Branch gh-pages"]
+  DeployBranch --> Pages["GitHub Pages"]
+  Pages --> UI
+
+  Java["Archivierte Java-Referenzausgaben"] --> Regression["Vitest-Regressionstest"]
+  Solver --> Regression
+```
+
+GitHub Pages liefert die statischen Dateien aus. Import, Berechnung und Ergebnisanzeige laufen im Browser; Messdateien werden nicht an einen Anwendungsserver übertragen.
+
 <details>
 <summary><strong>Projektstruktur</strong></summary>
 
@@ -331,4 +353,4 @@ Für reale Messkampagnen sind Einheiten, Winkelkonvention, Koordinatenbezug, Fes
 
 ## Lizenz
 
-Dieses Projekt steht unter der [Apache License 2.0](LICENSE).
+Der Quellcode wird unter der [Apache License 2.0](LICENSE) veröffentlicht. Sie erlaubt Nutzung, Änderung und Weitergabe unter den Bedingungen des Lizenztexts. Der vollständige Lizenztext liegt in [`LICENSE`](LICENSE).
