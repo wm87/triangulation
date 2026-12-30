@@ -1,0 +1,65 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_BASE_PATH: /triangulation/
+      - name: Auf gh-pages veröffentlichen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          site="$RUNNER_TEMP/triangulation-pages"
+          mkdir -p "$site"
+          cp -a dist/. "$site/"
+          touch "$site/.nojekyll"
+          git -C "$site" init --quiet --initial-branch gh-pages
+          git -C "$site" config user.name 'github-actions[bot]'
+          git -C "$site" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$site" add --all
+          git -C "$site" commit --quiet --message "Publish ${GITHUB_SHA::7}"
+          git -C "$site" push --quiet --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            gh-pages
+      - name: GitHub Pages aktivieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            gh api --method PUT "repos/${GITHUB_REPOSITORY}/pages" \
+              -f "source[branch]=gh-pages" \
+              -f "source[path]=/"
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/pages" \
+              -f "source[branch]=gh-pages" \
+              -f "source[path]=/"
+          fi

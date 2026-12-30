@@ -44,6 +44,15 @@ Die Anwendung macht die Bündelblockausgleichung anhand offengelegter Eingaben, 
 
 Die React-Einstiegskomponente bindet das HTML-Markup aus `src/legacy-view.html` ein. `app.js` behandelt Oberfläche, Dateiimport, Beispieldatensätze und Export. `src/solver.ts` enthält die aktive numerische Ausgleichung. Der frühere Java-Desktopstand liegt unverändert unter `legacy/java/` und ist archiviert; er wird weder gebaut noch von der Webanwendung ausgeführt. Der Regressionstest vergleicht den TypeScript-Solver mit den gespeicherten Dateien in `Ergebnisse/`.
 
+## Veröffentlichung
+
+GitHub Actions veröffentlicht den Produktionsbuild nach Pushes auf `main` im
+Branch `gh-pages`. Die Projektseite ist unter
+[wm87.github.io/triangulation](https://wm87.github.io/triangulation/)
+erreichbar. Der Pages-Workflow führt vor der Veröffentlichung Lint,
+Typecheck, Tests und Produktionsbuild aus und richtet die Pages-Quelle auf
+`gh-pages` ein.
+
 ## Schnellstart
 
 ### Voraussetzungen

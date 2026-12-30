@@ -92,6 +92,18 @@ Content-Security-Policy. Der Container besitzt einen HTTP-Healthcheck.
 Statische Dateien unter ``/assets/`` werden mit langfristigem immutable
 Cache-Control ausgeliefert; übrige Pfade fallen auf ``index.html`` zurück.
 
+GitHub-Pages-Veröffentlichung
+-----------------------------
+
+Der Workflow ``.github/workflows/pages.yml`` veröffentlicht den
+Vite-Produktionsbuild bei Pushes auf ``main`` und manuell über
+``workflow_dispatch``. Vor der Veröffentlichung laufen Lint, Typecheck,
+Vitest und der Produktionsbuild. Vite erhält für das Projektverzeichnis
+``/triangulation/`` die entsprechende Asset-Basis. Der Workflow überträgt
+nur ``dist/`` in den Branch ``gh-pages`` und richtet die Pages-Quelle des
+Repositories auf diesen Branch aus. Die öffentliche URL lautet
+``https://wm87.github.io/triangulation/``.
+
 Continuous Integration
 ----------------------
 
