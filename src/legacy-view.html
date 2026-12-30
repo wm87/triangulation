@@ -1,0 +1,278 @@
+
+    <header class="topbar">
+      <a class="wordmark" href="#start"><span class="wordmark-mark">B</span><span>BÜNDELBLOCK<span>LUFTBILDPHOTOGRAMMETRIE</span></span></a>
+      <nav class="main-nav" aria-label="Projektbereiche">
+        <button class="view-tab is-active" data-view="overview" role="tab" aria-selected="true">Ablauf</button>
+        <button class="view-tab" data-view="matrices" role="tab" aria-selected="false">Matrizenmodell</button>
+        <button class="view-tab" data-view="observations" role="tab" aria-selected="false">Bildmessungen <span id="tab-observation-count">35</span></button>
+        <button class="view-tab" data-view="results" role="tab" aria-selected="false">Ergebnisse</button>
+      </nav>
+      <div class="header-data-row">
+        <div class="header-import-grid" role="group" aria-label="Eingabedateien">
+          <div class="header-import">
+            <button class="header-import-button" type="button" data-open-input="file-cameras" aria-label="Bilder.txt auswählen"><span>01</span><span class="header-import-copy"><strong>Bilder.txt</strong><small class="import-file-status" id="import-status-cameras">Musterdaten · 5 Bilder</small></span></button>
+            <small class="import-count" id="source-images">5 Bilder geladen</small>
+            <input id="file-cameras" type="file" accept=".txt" hidden data-import-kind="cameras" aria-label="Bilder.txt auswählen">
+          </div>
+          <div class="header-import">
+            <button class="header-import-button" type="button" data-open-input="file-controls" aria-label="PassPunkte.txt auswählen"><span>02</span><span class="header-import-copy"><strong>PassPunkte.txt</strong><small class="import-file-status" id="import-status-controls">Musterdaten · 5 Passpunkte</small></span></button>
+            <small class="import-count" id="source-control">5 Punkte geladen</small>
+            <input id="file-controls" type="file" accept=".txt" hidden data-import-kind="controls" aria-label="PassPunkte.txt auswählen">
+          </div>
+          <div class="header-import">
+            <button class="header-import-button" type="button" data-open-input="file-ties" aria-label="UPunkte.txt auswählen"><span>03</span><span class="header-import-copy"><strong>UPunkte.txt</strong><small class="import-file-status" id="import-status-ties">Musterdaten · 8 Übertragungspunkte</small></span></button>
+            <small class="import-count" id="source-tie">8 Punkte geladen</small>
+            <input id="file-ties" type="file" accept=".txt" hidden data-import-kind="ties" aria-label="UPunkte.txt auswählen">
+          </div>
+          <div class="header-import">
+            <button class="header-import-button" type="button" data-open-input="file-observations" aria-label="Bildkoordinaten.txt auswählen"><span>04</span><span class="header-import-copy"><strong>Bildkoordinaten.txt</strong><small class="import-file-status" id="import-status-observations">Musterdaten · 35 Bildpunkte</small></span></button>
+            <small class="import-count" id="source-observations">35 Beobachtungen</small>
+            <input id="file-observations" type="file" accept=".txt" hidden data-import-kind="observations" aria-label="Bildkoordinaten.txt auswählen">
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-primary" id="calculate-button" type="button">Berechnen</button>
+          <button class="button button-secondary" id="export-button" type="button">CSV-Bericht</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="start">
+      <div class="page">
+        <section class="intro">
+          <div>
+            <p class="eyebrow">LUFTBILDPHOTOGRAMMETRIE · GAUẞ-MARKOW-AUSGLEICHUNG</p>
+            <h1>Bündelblockausgleichung aus Bildpunktmessungen</h1>
+            <p class="intro-copy">Bestimmung der äußeren Orientierungen und der 3D-Koordinaten von Übertragungspunkten. Passpunkte und Kamerakonstante gehen als Festwerte in das Kollinearitätsmodell ein.</p>
+          </div>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <section class="examples-panel" aria-labelledby="examples-title">
+          <div class="examples-heading">
+            <div><p class="section-index">BEISPIELDATENSÄTZE</p><h2 id="examples-title">Auswertung gezielt starten</h2></div>
+            <span id="example-state">Keine Berechnung aktiv</span>
+          </div>
+          <div class="example-buttons" role="group" aria-label="Beispieldatensatz auswählen">
+            <button class="example-button" type="button" data-example="1"><span>BEISPIEL 1</span><strong>Java-Musterdaten</strong><small>Originale Eingabedateien</small></button>
+            <button class="example-button" type="button" data-example="2"><span>BEISPIEL 2</span><strong>Zwei Flugstreifen</strong><small>Synthetischer Überlandblock</small></button>
+            <button class="example-button" type="button" data-example="3"><span>BEISPIEL 3</span><strong>Drei Flugstreifen</strong><small>Großblock · grobe Näherungswerte</small></button>
+          </div>
+          <p class="example-description" id="example-description">Die Java-Musterdaten sind geladen. Die Ausgleichung startet erst mit „Berechnen“ oder durch Auswahl eines Beispiels.</p>
+        </section>
+
+        <div class="view-panel is-visible" id="view-overview" data-panel="overview">
+          <section class="summary-strip" aria-label="Umfang des aktuellen Modells">
+            <article class="summary-cell"><span>BILDER</span><strong id="metric-images">5</strong><small>6 Orientierungsparameter je Bild</small></article>
+            <article class="summary-cell"><span>BILDPUNKTBEOBACHTUNGEN</span><strong id="metric-observations">35</strong><small id="scalar-observation-count">70 skalare Gleichungen</small></article>
+            <article class="summary-cell"><span>UNBEKANNTE</span><strong id="metric-unknowns">54</strong><small><span id="metric-orientation-unknowns">30</span> Orientierung + <span id="metric-object-unknowns">24</span> Objektkoordinaten</small></article>
+            <article class="summary-cell"><span>KAMERAKONSTANTE</span><strong><span id="metric-camera-constant">−120,013</span> <small>mm</small></strong><small>Festwert, nicht Teil des Unbekanntenvektors</small></article>
+          </section>
+
+          <section class="panel flight-panel" aria-labelledby="flight-title">
+            <div class="section-heading">
+              <div><p class="section-index">01 / AUFNAHMEGEOMETRIE</p><h2 id="flight-title">Bildaufnahmen entlang des Flugwegs</h2></div>
+              <span class="schema-tag">XY-LAGEPLAN · FLUGWEG SCHEMATISCH</span>
+            </div>
+            <div class="flight-figure">
+              <svg id="flight-diagram" viewBox="0 0 1000 500" role="img" aria-label="XY-Lageplan eines Flugzeugs mit einer Aufnahmekamera, aufeinanderfolgenden Bildaufnahmen, Passpunkten, Übertragungspunkten und Bildpunktzuordnungen"></svg>
+            </div>
+            <div class="figure-footer">
+              <div class="legend">
+                <span><i class="legend-camera"></i> Aufnahme derselben Kamera</span>
+                <span><i class="legend-control"></i> Passpunkt, fest</span>
+                <span><i class="legend-tie"></i> Übertragungspunkt, unbekannt</span>
+                <span><i class="legend-ray"></i> Bildpunktzuordnung</span>
+                <span><i class="legend-return-camera"></i> Eine Aufnahmekamera am Flugzeug</span>
+              </div>
+              <p>Ein Flugzeug mit einer Aufnahmekamera fliegt den Streifen ab. B1, B2 usw. markieren aufeinanderfolgende Aufnahmen derselben Kamera an verschiedenen Positionen; die Bildumrisse überlappen. Im Java-Musterdatensatz sind fünf Aufnahmen enthalten. Der Rückflug ist nur schematisch dargestellt und ergänzt weder ein zweites Flugzeug noch zusätzliche Messdaten. Verbindungslinien zeigen Bildpunktzuordnungen, keine räumlichen Strahlen.</p>
+            </div>
+          </section>
+
+          <section class="overview-model-grid" aria-label="Bildorientierung und Gauß-Markow-Modell">
+            <article class="panel camera-parameters">
+              <div class="section-heading">
+                <div><p class="section-index">BILDAUFNAHME · ÄUẞERE ORIENTIERUNG</p><h2>Die sechs Parameter je Bild</h2></div>
+                <span class="section-note">6n Unbekannte insgesamt</span>
+              </div>
+              <div class="camera-parameter-grid">
+                <article><code>X₀</code><strong>Projektionszentrum X</strong><small>X-Lage im Objektkoordinatensystem · m</small></article>
+                <article><code>Y₀</code><strong>Projektionszentrum Y</strong><small>Y-Lage im Objektkoordinatensystem · m</small></article>
+                <article><code>Z₀</code><strong>Projektionszentrum Z</strong><small>Z-Lage im Objektkoordinatensystem · m</small></article>
+                <article><code>κ</code><strong>Drehung um Z</strong><small>Winkel der äußeren Orientierung</small></article>
+                <article><code>φ</code><strong>Drehung um Y</strong><small>Winkel der äußeren Orientierung</small></article>
+                <article><code>ω</code><strong>Drehung um X</strong><small>Winkel der äußeren Orientierung</small></article>
+              </div>
+              <p class="parameter-foot">Datei und Ergebnistabelle: Winkel in Grad · Rechnung: Radiant · Achs- und Vorzeichenkonvention gemäß Java-Rotationsmatrix.</p>
+            </article>
+
+            <article class="panel gauss-markov-card">
+              <div class="section-heading">
+                <div><p class="section-index">GAUSS-MARKOW-MODELL</p><h2>So wird ausgeglichen</h2></div>
+                <span class="section-note">P = I · gleiche, unkorrelierte Beobachtungen</span>
+              </div>
+              <div class="overview-equations">
+                <div><span>01 · LINEARISIERTES MODELL</span><code>A δx = l′ + v</code><small>l′ = l<sub>gem</sub> − l₀</small></div>
+                <div><span>02 · NORMALMATRIX</span><code>N = Aᵀ P A</code><small>h = Aᵀ P l′</small></div>
+                <div><span>03 · ZUSCHLÄGE</span><code>δx = N⁻¹ h</code><small>N δx = h</small></div>
+                <div><span>04 · RESTFEHLER</span><code>v = A δx − l′</code><small>σ₀ = √(vᵀPv / r)</small></div>
+              </div>
+              <div class="redundancy-line">Redundanzgrad r = 2m − 6n − 3u = <strong id="redundancy-count">16</strong></div>
+            </article>
+          </section>
+
+          <section class="workflow" aria-label="Rechenablauf">
+            <div class="workflow-step"><span>1</span><strong>Projizieren</strong><small>Kollinearitätsgleichungen</small></div>
+            <b aria-hidden="true">→</b>
+            <div class="workflow-step"><span>2</span><strong>Linearisieren</strong><small>A · δx ≈ l′</small></div>
+            <b aria-hidden="true">→</b>
+            <div class="workflow-step"><span>3</span><strong>Ausgleichen</strong><small>N · δx = h</small></div>
+            <b aria-hidden="true">→</b>
+            <div class="workflow-step"><span>4</span><strong>Prüfen</strong><small>σ₀ und Verbesserungen</small></div>
+          </section>
+
+          <section class="panel preview-panel">
+            <div class="section-heading">
+              <div><p class="section-index">MESSDATEN</p><h2>Stichprobe der Bildpunktzuordnungen</h2></div>
+              <button class="text-button" data-open-view="observations" type="button">Alle Bildmessungen <span>→</span></button>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>Bild</th><th>Punkt</th><th>Punkttyp</th><th>x′ [mm]</th><th>y′ [mm]</th></tr></thead><tbody id="preview-table"></tbody></table></div>
+          </section>
+        </div>
+
+        <section class="view-panel" id="view-matrices" data-panel="matrices">
+          <section class="section-title">
+            <p class="section-index">03 / MATHEMATISCHES MODELL</p>
+            <h2>Von der Zentralprojektion zur Normalgleichung</h2>
+            <p>Jede Bildpunktmessung liefert eine x′- und eine y′-Gleichung. Die Linearisierung verknüpft ihre Residuen mit den sechs Orientierungsparametern des Bildes und – bei Übertragungspunkten – dessen drei Koordinaten.</p>
+          </section>
+
+          <section class="panel formula-panel">
+            <div class="formula-heading"><strong>Kollinearitätsmodell</strong><span>ΔX = X − X₀ · ΔY = Y − Y₀ · ΔZ = Z − Z₀</span></div>
+            <div class="formula-pair">
+              <div><small>BILDKOORDINATE</small><code>x′ = c · R / T</code><span>R = a₁₁ΔX + a₁₂ΔY + a₁₃ΔZ</span></div>
+              <div><small>BILDKOORDINATE</small><code>y′ = c · S / T</code><span>S = a₂₁ΔX + a₂₂ΔY + a₂₃ΔZ</span></div>
+            </div>
+            <div class="rotation-matrix-block">
+              <p class="rotation-matrix-caption">Rotationsmatrix [aᵢⱼ]<br><small>Java-Konvention · Winkel in rad</small></p>
+              <div class="rotation-matrix-scroll">
+                <div class="rotation-matrix" role="math" aria-label="Rotationsmatrix mit den Java-Koeffizienten aus Kappa, Phi und Omega">
+                  <code>cosκ cosφ</code><code>cosκ sinφ sinω + sinκ cosω</code><code>−cosκ sinφ cosω + sinκ sinω</code>
+                  <code>−sinκ cosφ</code><code>−sinκ sinφ sinω + cosκ cosω</code><code>sinκ sinφ cosω + cosκ sinω</code>
+                  <code>sinφ</code><code>−cosφ sinω</code><code>cosφ cosω</code>
+                </div>
+              </div>
+            </div>
+            <div class="formula-note">
+              <span>T = a₃₁ΔX + a₃₂ΔY + a₃₃ΔZ</span>
+              <span>m = Bildpunktbeobachtungen · n = Aufnahmen · u = Übertragungspunkte · r = 2m − 6n − 3u</span>
+            </div>
+          </section>
+
+          <section class="matrix-summary">
+            <article class="panel matrix-size">
+              <p class="section-index">DIMENSIONEN</p>
+              <div class="dimension-row"><span>Designmatrix A</span><strong id="matrix-dim-a">70 × 54</strong></div>
+              <div class="dimension-row"><span>Gewichtsmatrix P</span><strong id="matrix-dim-p">70 × 70</strong></div>
+              <div class="dimension-row"><span>Normalmatrix N</span><strong id="matrix-dim-n">54 × 54</strong></div>
+              <div class="dimension-row"><span>Zuschlagsvektor δx</span><strong id="matrix-dim-x">54 × 1</strong></div>
+              <p class="dimension-foot">A: 2m × (6n + 3u) · P = I · m, n und u siehe Modellformeln</p>
+            </article>
+            <article class="panel unknown-vector">
+              <p class="section-index">PARAMETERISIERUNG VON δx</p>
+              <div class="vector-row"><span class="vector-color orientation"></span><div><strong>Äußere Orientierung</strong><small><span id="orientation-block-count">30</span> Parameter · <span id="orientation-index-range">δx₁ … δx₃₀</span></small></div><code>je Bild: X₀,Y₀,Z₀,κ,φ,ω</code></div>
+              <div class="vector-row"><span class="vector-color object"></span><div><strong>Übertragungspunkte</strong><small><span id="object-point-count">8</span> Punkte · <span id="object-block-count">24</span> Parameter · <span id="object-index-range">δx₃₁ … δx₅₄</span></small></div><code>je Punkt: X,Y,Z</code></div>
+              <div class="fixed-row"><span>Festwerte</span><strong id="fixed-control-count">5 Passpunkte</strong><strong id="fixed-camera-value">c = −120,013 mm</strong></div>
+              <p id="fixed-camera-note" class="dimension-foot">Passpunkte und c sind Festwerte; das negative c folgt der Java-Bildkoordinatenkonvention.</p>
+            </article>
+          </section>
+
+          <section class="panel equation-panel">
+            <div class="section-heading"><div><p class="section-index">GAUSS-MARKOW-AUSGLEICHUNG</p><h2>Iterativer Rechenweg</h2></div><span class="equation-dimension" id="dim-vector-overview">54 × 1</span></div>
+            <div class="equation-chain">
+              <div><span>01 · VERKÜRZTE MESSUNGEN</span><code>l′ = l<sub>gem</sub> − l₀</code><small>Messung minus Näherungsprojektion</small></div>
+              <div><span>02 · NORMALMATRIX</span><code>N = Aᵀ P A</code><small id="dim-normal-overview">54 × 54</small></div>
+              <div><span>03 · RECHTE SEITE</span><code>h = Aᵀ P l′</code><small id="dim-right-overview">54 × 1</small></div>
+              <div class="equation-solution"><span>04 · ZUSCHLÄGE</span><code>δx = N⁻¹ h</code><small id="dim-solution-overview">54 × 1</small></div>
+            </div>
+            <div class="residual-line"><strong>v = A δx − l′</strong><span>l<sub>ausg</sub> = l<sub>gem</sub> + v · σ₀² = vᵀPv / r</span><span id="scalar-equation-count">70 skalare Gleichungen</span></div>
+            <p class="dimension-foot">Numerik: Gauß-Newton-Verfahren mit spaltennormierter QR-Zerlegung; ein Anstieg von σ₀ verwirft den Schritt, eine relative Änderung ≤ 2 × 10⁻⁵ beendet die Iteration.</p>
+          </section>
+
+          <section class="panel structure-panel">
+            <div class="section-heading">
+              <div><p class="section-index">SPARSAME BLOCKSTRUKTUR</p><h2>Welche Unbekannten beeinflussen eine Bildmessung?</h2></div>
+              <p class="section-note">Markierung = betroffener Parameterblock, keine numerischen A-Koeffizienten.</p>
+            </div>
+            <div class="matrix-legend"><span><i class="legend-camera"></i> 6 Außenparameter des aufnehmenden Bildes</span><span><i class="legend-object"></i> 3 Koordinaten des Übertragungspunktes</span><span>Passpunkte sind fest und erzeugen keinen Objektblock.</span></div>
+            <div class="matrix-board-scroll"><table class="matrix-board" id="matrix-board" aria-label="Schematische Blockstruktur der Designmatrix A"></table></div>
+            <div class="matrix-flow">
+              <span>Aᵀ</span><small id="matrix-dim-at">54 × 70</small><b>×</b>
+              <span>P = I</span><small id="matrix-dim-p-inline">70 × 70</small><b>×</b>
+              <span>A</span><small id="matrix-dim-a-inline">70 × 54</small><b>=</b>
+              <strong>N</strong><small id="matrix-dim-n-inline">54 × 54</small>
+            </div>
+          </section>
+        </section>
+
+        <section class="view-panel" id="view-observations" data-panel="observations">
+          <section class="section-title">
+            <p class="section-index">04 / BILDBEOBACHTUNGEN</p>
+            <h2>Gemessene Bildkoordinaten und Punktzuordnung</h2>
+            <p>Jede Zeile ordnet eine Bildmessung einem Passpunkt oder Übertragungspunkt zu. Die Koordinaten x′ und y′ sind in Millimetern.</p>
+          </section>
+          <section class="panel data-panel">
+            <div class="data-toolbar">
+              <span id="table-summary">35 von 35 Beobachtungen</span>
+              <div><label for="search-input">Suche</label><input id="search-input" type="search" placeholder="Bild- oder Punktnummer"></div>
+              <div><label for="type-filter">Punkttyp</label><select id="type-filter"><option value="all">Alle</option><option value="control">Passpunkte</option><option value="tie">Übertragungspunkte</option><option value="unassigned">Nicht zugeordnet</option></select></div>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>Bild</th><th>Punkt</th><th>Punkttyp</th><th>x′ [mm]</th><th>y′ [mm]</th><th>Zuordnung</th></tr></thead><tbody id="observations-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view-panel" id="view-results" data-panel="results">
+          <section class="section-title">
+            <p class="section-index">05 / AUSGLEICHUNGSERGEBNISSE</p>
+            <h2>Geschätzte Parameter und Bildverbesserungen</h2>
+            <p id="result-caption">Keine Berechnung aktiv. Starten Sie die Ausgleichung mit „Berechnen“ oder wählen Sie ein Beispiel.</p>
+          </section>
+          <section class="result-metrics">
+            <article class="panel result-metric"><span>ITERATIONEN</span><strong id="iteration-count">—</strong></article>
+            <article class="panel result-metric"><span>σ₀ DER BILDBEOBACHTUNGEN</span><strong><span id="sigma0-value">—</span> <small>mm</small></strong><small id="sigma0-source">Noch kein Lauf</small></article>
+            <article class="panel result-metric"><span>UNBEKANNTE</span><strong id="results-unknown-count">54</strong><small id="results-unknown-detail">30 Orientierung · 24 Objektkoordinaten</small></article>
+            <article class="panel result-metric"><span>OBJEKTPUNKTE</span><strong><span id="results-point-count">13</span></strong><small id="results-point-detail">5 Passpunkte · 8 Übertragungspunkte</small></article>
+            <article class="panel result-metric"><span>AUSGEGLICHENE BILDMESSWERTE</span><strong id="results-adjusted-observation-count">—</strong><small id="adjusted-observations-source">Noch kein Lauf</small></article>
+          </section>
+          <section class="panel results-table-panel">
+            <div class="section-heading"><div><p class="section-index">BILDAUFNAHMEN</p><h2>Äuẞere Orientierung</h2></div><span class="section-note">Position und σ in m · Winkel und σ in Grad · c fest in mm</span></div>
+            <div class="table-scroll"><table><thead><tr><th>Bild</th><th>X₀ [m]</th><th>Y₀ [m]</th><th>Z₀ [m]</th><th>κ [°]</th><th>φ [°]</th><th>ω [°]</th><th>c [mm]</th><th>σ X₀ [m]</th><th>σ Y₀ [m]</th><th>σ Z₀ [m]</th><th>σ κ [°]</th><th>σ φ [°]</th><th>σ ω [°]</th></tr></thead><tbody id="orientations-table"></tbody></table></div>
+          </section>
+          <section class="panel results-table-panel">
+            <div class="section-heading"><div><p class="section-index">3D-PUNKTE</p><h2>Ausgeglichene Übertragungspunkte</h2></div><span class="section-note">Koordinaten und Standardabweichungen in m</span></div>
+            <div class="table-scroll"><table><thead><tr><th>Punkt</th><th>X [m]</th><th>Y [m]</th><th>Z [m]</th><th>σ X [m]</th><th>σ Y [m]</th><th>σ Z [m]</th></tr></thead><tbody id="tie-results-table"></tbody></table></div>
+          </section>
+          <section class="panel results-table-panel">
+            <div class="section-heading"><div><p class="section-index">BILDRAUM</p><h2>Ausgeglichene Bildkoordinaten</h2></div><span class="section-note">Bildpunkte aus dem aktuellen Lauf</span></div>
+            <div class="table-scroll"><table><thead><tr><th>Bild</th><th>Punkt</th><th>x′ [mm]</th><th>y′ [mm]</th></tr></thead><tbody id="adjusted-observations-table"></tbody></table></div>
+          </section>
+          <details class="panel controls-details">
+            <summary>Passpunkte als Festwerte <span id="controls-summary">5 Passpunkte</span></summary>
+            <div class="table-scroll"><table><thead><tr><th>Punkt</th><th>X [m]</th><th>Y [m]</th><th>Z [m]</th><th>Rolle</th></tr></thead><tbody id="control-points-table"></tbody></table></div>
+          </details>
+          <p class="method-note" id="method-note">Noch keine Ausgleichung ausgeführt. Die Browserrechnung verwendet das Java-Kollinearitätsmodell mit P = I und spaltennormierter QR-Zerlegung. Ein Anstieg von σ₀ verwirft den Schritt; eine relative Änderung ≤ 2 × 10⁻⁵ beendet die Iteration.</p>
+        </section>
+
+        <section class="sources">
+          <p class="section-index">FACHLICHER KONTEXT</p>
+          <p>Gemeinsame Bildmerkmale in überlappenden Aufnahmen ermöglichen Bildpunktkorrespondenzen und 3D-Punktbestimmungen. Die Grafik veranschaulicht Hin- und Rückflug mit überlappenden Bildfeldern; sie leitet den Rückflug nicht aus den importierten Messdaten ab.</p>
+          <div class="source-links">
+            <a href="https://doi.org/10.1007/3-540-44480-7_21" target="_blank" rel="noreferrer">Triggs et al. · Bundle Adjustment – A Modern Synthesis</a>
+            <a href="https://support.pix4d.com/hc/en-us/articles/202557459" target="_blank" rel="noreferrer">Pix4D · Bildaufnahmeplanung und Überdeckung</a>
+          </div>
+          <p class="source-footnote">Allgemeine Aufnahmeempfehlungen wie 75 % Vorwärts- und 60 % Seitenüberdeckung stammen aus der Pix4D-Dokumentation und sind nicht aus diesem Datensatz abgeleitet.</p>
+        </section>
+        <footer class="page-footer">BÜNDELBLOCKAUSGLEICHUNG <span>·</span> KOLLINEARITÄT · NORMALGLEICHUNG · AUSGLEICHUNG</footer>
+      </div>
+    </main>

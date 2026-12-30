@@ -1,198 +1,326 @@
-# Bündelblockausgleichung mit generischem Ansatz
+# Photogrammetrische Bündelblockausgleichung
 
-Dieses Projekt implementiert in **Java** eine generische Bündelblockausgleichung zur simultanen Optimierung der Kameraparameter und Objektpunkte. Grundlage sind Bildmessungen, Passpunkte und Übertragungspunkte.
+Browseranwendung zur gemeinsamen Ausgleichung von Bildorientierungen und dreidimensionalen Übertragungspunkten. Das Projekt führt einen generischen Java-Rechenkern und dessen Eingabedaten mit einer React-Weboberfläche und einem TypeScript-Solver zusammen.
 
-## Features
+## Motivation
 
-- ✅ Java-Anwendung mit modularem Aufbau
-- ✅ Unterstützung beliebiger Kameramodelle  
-- ✅ Flexible Einlesung von Textdateien mit Beobachtungen und Startwerten (siehe Eingabedateien)
-- ✅ Ausgabe aller relevanten Ergebnisse inkl. Standardabweichungen und angepasster Messwerte  
-- ✅ Konvergenz- und Iterationskontrolle  
+Die Anwendung macht die Bündelblockausgleichung anhand offengelegter Eingaben, Gleichungs- und Unbekanntendimensionen, Konvergenzkriterien und Ergebnistabellen nachvollziehbar. Der Java-Musterdatensatz dient als feste Referenz für die numerische Gegenprüfung. Zwei zusätzliche synthetische Szenarien zeigen größere Netze und mehrstufige Iterationen, ohne reale Messkampagnen vorzutäuschen.
 
----
+## Screenshots
+
+### Ablauf und Aufnahmegeometrie
+
+![Übersicht mit Datensatzwahl, Modellkennzahlen und schematischem Flugweg](./docs/screenshots/overview.png)
+
+### Ergebnisse des Java-Referenzdatensatzes
+
+![Browserausgleichung mit zwei Iterationen, Standardabweichung und Ergebnistabellen](./docs/screenshots/reference-results.png)
+
+## Funktionen
+
+- Drei wählbare Datensätze, davon zwei deterministisch synthetisch erzeugt
+- Import von `Bilder.txt`, `PassPunkte.txt`, `UPunkte.txt` und `Bildkoordinaten.txt`
+- Kollinearitätsmodell für die Bildprojektion
+- Gemeinsame Schätzung äußerer Orientierungen und Übertragungspunktkoordinaten
+- Festhalten der Passpunkte und Kamerakonstante
+- Ergebnisansichten für Orientierungen, Standardabweichungen, Punkte und angepasste Bildmessungen
+- Durchsuchbare Bildmessungen
+- CSV-Ausgleichungsbericht
+- Responsives Layout für Desktop, Tablet und Mobilgeräte
+- Typecheck, ESLint, Vitest, Java-Referenzvergleich, Sphinx-Dokumentationsbuild und Docker-Build in der CI
+
+## Technischer Überblick
+
+| Bereich | Umsetzung |
+| --- | --- |
+| UI | React 19, TypeScript, Vite |
+| Solver | TypeScript im Browser |
+| Projektion | Kollinearitätsgleichungen |
+| Least Squares | Spaltennormierte, spaltenpivotierte Householder-QR-Zerlegung |
+| Beobachtungsgewichtung | `P = I` |
+| Laufzeitcontainer | Nginx 1.31.11 Alpine 3.24 |
+| Build-Container | Node.js 26.15.1 Alpine 3.25 |
+| Lokale Auslieferung | Docker Compose auf `127.0.0.1:8001` |
+
+Die React-Einstiegskomponente bindet das HTML-Markup aus `src/legacy-view.html` ein. `app.js` behandelt Oberfläche, Dateiimport, Beispieldatensätze und Export. `src/solver.ts` enthält die aktive numerische Ausgleichung. Der frühere Java-Desktopstand liegt unverändert unter `legacy/java/` und ist archiviert; er wird weder gebaut noch von der Webanwendung ausgeführt. Der Regressionstest vergleicht den TypeScript-Solver mit den gespeicherten Dateien in `Ergebnisse/`.
+
+## Schnellstart
+
+### Voraussetzungen
+
+- Node.js `>= 22.12.0`
+- npm `>= 10.0.0`
+
+### Entwicklungsserver
+
+```powershell
+npm ci
+npm run dev
+```
+
+Vite: [http://localhost:5173](http://localhost:5173)
+
+### Docker Compose
+
+Voraussetzung: Docker Engine oder Docker Desktop mit Docker Compose.
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Anwendung: [http://localhost:8001](http://localhost:8001)
+
+Weitere Befehle:
+
+```powershell
+docker compose logs -f web
+docker compose restart web
+docker compose down
+```
+
+Compose bindet den Dienst nur an die lokale Loopback-Adresse `127.0.0.1`. Der Container liefert statische Frontend-Dateien mit Nginx aus. Es gibt keinen Backend-Dienst, keine Datenbank und keine serverseitige Projektspeicherung.
+
+## Bedienablauf
+
+1. Einen der drei Beispieldatensätze auswählen oder eigene Dateien importieren.
+2. Für eigene Daten alle vier TXT-Dateien laden.
+3. **Berechnen** ausführen.
+4. Ablauf, Matrizenmodell, Bildmessungen und Ergebnisansicht prüfen.
+5. Den CSV-Bericht bei Bedarf herunterladen.
+
+Die Java-Musterdaten sind beim ersten Laden vorhanden, aber noch nicht berechnet. Die Beispieltasten starten die jeweilige Berechnung unmittelbar. Importierte Dateien verbleiben im Arbeitsspeicher der Browserseite und gehen beim Neuladen verloren. Eine Änderung nach einer Berechnung markiert die bisherigen Ergebnisse als veraltet.
+
+## Beispieldatensätze
+
+| Beispiel | Bilder | Passpunkte | Übertragungspunkte | Herkunft |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 5 | 5 | 8 | Unveränderte Java-Musterdaten |
+| 2 | 8 | 8 | 30 | Synthetischer Block mit zwei Flugstreifen |
+| 3 | 12 | 12 | 45 | Synthetischer Block mit drei Flugstreifen und gröberen Näherungswerten |
+
+Beispiel 1 enthält 35 Bildpunktmessungen. Das ergibt 70 skalare Beobachtungsgleichungen, 54 Unbekannte und den Redundanzgrad 16. Der Browser-Solver stimmt mit dem Java-Referenzlauf überein:
+
+| Referenzgröße | Java-Ergebnis |
+| --- | ---: |
+| A-posteriori-Standardabweichung `σ₀` | `0,0002556916024381353 mm` |
+| Ausgewiesene Iterationen | 2 |
+
+Beispiel 2 und 3 sind reproduzierbare synthetische Szenarien. Sie sind keine realen Befliegungen und keine Genauigkeitsnachweise. Die grafische Darstellung zeigt eine physische Kamera am Flugzeug und aufeinanderfolgende Bildaufnahmen. Der dargestellte Rückflug ist schematisch und ergänzt keine Messdaten.
 
 ## Eingabedateien
 
-Alle Dateien liegen als Textdateien im Hauptverzeichnis.
+Dateien müssen die Endung `.txt` besitzen. Jede Zeile enthält ausschließlich numerische, leerzeichengetrennte Werte. Es sind keine Kopfzeilen, Kommentare oder leeren Zeilen zulässig. Verwende den Punkt als Dezimaltrennzeichen. Eine abschließende neue Zeile ist zulässig.
 
-### `Bilder.txt`
+| Datei | Spaltenreihenfolge | Einheiten |
+| --- | --- | --- |
+| `Bilder.txt` | Bildnummer, `X₀`, `Y₀`, `Z₀`, `κ`, `φ`, `ω`, `c` | Positionen in m, Winkel in Grad, Kamerakonstante in mm |
+| `PassPunkte.txt` | Punktnummer, `X`, `Y`, `Z` | m |
+| `UPunkte.txt` | Punktnummer, Näherungswert `X`, `Y`, `Z` | m |
+| `Bildkoordinaten.txt` | Bildnummer, Punktnummer, `x`, `y` | mm |
 
-Startparameter der äußeren Orientierung je Bild:  
-BildNr X Y Z Omega Phi Kappa Brennweite
+Beispiele für gültige Datenzeilen:
 
-**Beispiel:**
-```tèxt
+`Bilder.txt`
+
+```text
 1 4205 3200 800 0 0 0 -120.013
-2 4365 3200 800 0 0 0 -120.013
-3 4525 3200 800 0 0 0 -120.013
-4 4685 3200 800 0 0 0 -120.013
-5 4845 3200 800 0 0 0 -120.013
 ```
 
----
+`PassPunkte.txt`
 
-### `Bildkoordinaten.txt`
-
-Bildmessungen pro Bild:  
-BildNr PunktNr x [mm] y [mm]
-
-**Beispiel:**
-```tèxt
-1 1 0.316 36.395
-1 2 -1.164 -38.261
-1 1000 32.093 35.720
-1 1001 32.245 -0.531
-1 1002 32.270 -38.776
-2 1 -31.868 36.659
-2 2 -33.305 -38.313
-2 3 33.007 0.252
-2 1000 -0.012 35.932
-2 1001 -0.790 -0.484
-2 1002 0.016 -38.884
-2 1003 31.979 35.731
-2 1004 31.948 -38.910
-3 3 0.280 0.959
-3 1000 -31.808 36.089
-3 1001 -33.058 -0.117
-3 1002 -31.037 -38.293
-3 1003 0.292 36.227
-3 1004 0.630 -38.011
-3 1005 31.929 36.281
-3 1006 32.741 0.607
-3 1007 31.944 -38.015
-4 3 -32.781 1.010
-4 4 31.993 37.573
-4 5 33.239 -38.593
-4 1003 -31.311 36.305
-4 1004 -31.478 -37.970
-4 1005 0.121 36.308
-4 1006 -0.247 0.599
-4 1007 0.003 -38.036
-5 4 0.334 37.340
-5 5 1.157 -38.837
-5 1005 -31.724 36.069
-5 1006 -33.170 0.310
-5 1007 -31.772 -38.278
-```
-
----
-
-### `PassPunkte.txt`
-
-Bekannte Objektpunkte (Passpunkte):  
-PunktNr X [m] Y [m] Z [m]
-
-**Beispiel:**
-```tèxt
+```text
 1 4206.258 3385.680 200.139
-2 4200.570 3010.597 195.667
-3 4525.226 3205.890 220.687
-4 4845.226 3389.640 196.268
-5 4848.488 3008.560 203.256
 ```
 
----
+`UPunkte.txt`
 
-### `UPunkte.txt`
-
-Übertragungspunkte mit vorläufig bekannten Koordinaten:  
-PunktNr X [m] Y [m] Z [m]
-
-**Beispiel:**
-```tèxt
+```text
 1000 4365 3380 200
-1001 4365 3200 215
-1002 4365 3010 200
-1003 4525 3385 195
-1004 4525 3010 200
-1005 4685 3380 200
-1006 4685 3205 220
-1007 4685 3010 200
 ```
 
----
+`Bildkoordinaten.txt`
 
-## Ausgabedateien
-
-Nach erfolgreicher Ausgleichung werden folgende Dateien erzeugt:
-
-### `ausgeglichene_Unbekannte.txt`
-
-```tèxt
-**Äußere Orientierung der Bilder:**  
-Reihenfolge: Bildnummer, X0 [m], Y0 [m], Z0 [m], Kappa [DEG], Phi [DEG], Omega [DEG]
-
-1 4.21E+3 3.20E+3 801 0.26834107 0.011982148 0.25839310
-2 4.37E+3 3.20E+3 798 0.35701581 0.016509327 0.21245459
-3 4.52E+3 3.20E+3 801 -0.22583987 0.11124492 0.20015401
-4 4.69E+3 3.20E+3 801 -0.12203020 0.14687423 0.15572347
-5 4.84E+3 3.20E+3 800 -0.12467445 0.14382091 0.012589055
-
-**Übertragungspunkte:**  
-Reihenfolge: Punktnummer, X [m], Y [m], Z [m]
-
-1000 4.37E+3 3.38E+3 201
-1001 4.36E+3 3.20E+3 216
-1002 4.37E+3 3.01E+3 200
-1003 4.53E+3 3.38E+3 196
-1004 4.53E+3 3.01E+3 202
-1005 4.68E+3 3.38E+3 200
-1006 4.68E+3 3.20E+3 219
-1007 4.68E+3 3.01E+3 198
+```text
+1 1000 32.093 35.720
 ```
 
----
+### Nummerierung und Zuordnungen
 
-### `weitere_Parameter.txt`
-```tèxt
-Enthält:
+- Bildnummern sind eindeutige Ganzzahlen, fortlaufend ab `1`.
+- Punktnummern sind eindeutige Ganzzahlen.
+- Passpunktnummern liegen im Bereich `1` bis `999`.
+- Übertragungspunktnummern beginnen bei `1000`.
+- Jede Bildnummer in den Beobachtungen muss in `Bilder.txt` vorkommen.
+- Jede Punktnummer in den Beobachtungen muss genau einer Punktdatei zugeordnet sein.
+- Jeder Passpunkt und jeder Übertragungspunkt muss mindestens einmal beobachtet sein.
+- Die Zahl der Beobachtungsgleichungen muss größer als die Zahl der Unbekannten sein.
+- Die Designmatrix muss vollen Rang besitzen.
 
-- **Ausgeglichene Messwerte x' und y'**  
-  Reihenfolge: Bildnummer, Punktnummer, x' [mm], y' [mm]
+## Rechenmodell
 
-- **Punktlagestandardabweichung der Beobachtungen [mm]**
+### Parameter und Matrixdimensionen
 
-- **Punktlagestandardabweichung der Unbekannten**
+Für `n` Bilder, `u` Übertragungspunkte und `m` Bildpunktmessungen gilt:
 
-**Beispiel (Auszug):**
-
-******** Ausgeglichene Messwerte x' und y' ********
-
-1 1 0.316 36.4
-1 2 -1.16 -38.3
-1 1000 32.1 35.7
-1 1001 32.2 -0.531
-1 1002 32.3 -38.8
-...
-
-
-Punktlagestandardabweichung der Beobachtungen [mm]: 2.556916024381353E-4
-
-******** Punktlagestandardabweichung der Unbekannten ********
-
-Bilder
-
-Reihenfolge: Bildnummer, s_X0 [m], s_Y0 [m], s_Z0 [m], s_Kappa [DEG], s_Phi [DEG], s_Omega [DEG]
-
-1 0.0207 0.0155 0.00288 0.00024609556 0.0019586184 0.0013556720
-2 0.0111 0.00732 0.00247 0.00016340008 0.0010196876 0.00065961904
-3 0.0111 0.00943 0.00389 0.00022053301 0.0010565904 0.00086002902
-4 0.0111 0.00730 0.00245 0.00016313046 0.0010188647 0.00065550743
-5 0.0206 0.0149 0.00280 0.00024425363 0.0019582114 0.0013065412
-
-Übertragungspunkte
-
-Reihenfolge: Punktnummer, s_X [m], s_Y [m], s_Z [m]
-
-1000 0.00112 0.00199 0.00690
-1001 0.00102 0.00117 0.00515
-1002 0.00112 0.00206 0.00686
-1003 0.00106 0.00174 0.00571
-1004 0.00106 0.00178 0.00550
-1005 0.00112 0.00198 0.00691
-1006 0.00102 0.00118 0.00506
-1007 0.00112 0.00205 0.00706
-
-Insgesamt wurden 2 Iterationen durchgeführt.
+```text
+Unbekannte q                 = 6n + 3u
+Skalare Beobachtungsgleichungen = 2m
+Redundanzgrad r              = 2m − q
+Designmatrix A               = 2m × q
+Gewichtsmatrix P             = 2m × 2m
+Normalmatrix N                = q × q
+Zuschlagsvektor δx            = q × 1
 ```
+
+Jedes Bild trägt sechs Orientierungsunbekannte bei: `X₀`, `Y₀`, `Z₀`, `κ`, `φ` und `ω`. Jeder Übertragungspunkt trägt drei Koordinatenunbekannte bei: `X`, `Y` und `Z`. Die Passpunktkoordinaten und die Kamerakonstante `c` bleiben Festwerte.
+
+### Kollinearitätsgleichungen
+
+Mit `ΔX = X − X₀`, `ΔY = Y − Y₀` und `ΔZ = Z − Z₀` berechnet die Zentralprojektion:
+
+```text
+x′ = c · R / T
+y′ = c · S / T
+```
+
+`R`, `S` und `T` sind die Komponenten des mit der Rotationsmatrix transformierten Objektvektors. Die Rotation und Winkelkonvention entsprechen dem Java-Rechenkern. Winkel werden aus Dateien in Grad eingelesen, intern in Radiant verarbeitet und in Ergebnissen wieder in Grad ausgegeben.
+
+### Gauß-Markow-Ausgleichung
+
+Das nichtlineare Projektionsmodell wird um den aktuellen Näherungsvektor linearisiert:
+
+```text
+A · δx ≈ l
+N = Aᵀ P A
+h = Aᵀ P l
+N · δx = h
+σ₀ = √(vᵀ P v / r)
+```
+
+`l` ist der Beobachtungswiderspruch, `δx` der Zuschlagsvektor und `v` der Verbesserungsvektor. Die Gewichtsmatrix ist die Einheitsmatrix:
+
+```text
+P = I
+```
+
+Damit erhalten alle Bildkoordinaten das gleiche Gewicht; Korrelationen und individuelle Beobachtungsvarianzen werden nicht modelliert.
+
+### Numerische Umsetzung und Abbruch
+
+- Designmatrix: zentrale numerische Differenzen
+- Schrittweite für Koordinatenparameter: `1 × 10⁻³`
+- Schrittweite für Winkelparameter: `1 × 10⁻⁶` Radiant
+- Least Squares: spaltennormierte und spaltenpivotierte Householder-QR-Zerlegung
+- Die Normalmatrix wird im TypeScript-Solver nicht explizit gebildet.
+- Die Standardabweichungen der Unbekannten werden aus der Kovarianzinformation der finalen QR-Zerlegung und `σ₀` berechnet.
+- Ein Parameterupdate wird verworfen, wenn `σ₀` gegenüber dem vorherigen akzeptierten Lauf steigt.
+- Abbruch bei einer relativen Änderung von `σ₀` kleiner oder gleich `2 × 10⁻⁵`.
+- Der abschließende Stabilisierungsschritt wird nicht zusätzlich zur angezeigten Iterationszahl gezählt.
+- Iterationslimit: 50.
+- Rangdefiziente und unbeobachtbare Parameterblöcke führen zu einer Fehlermeldung.
+
+## Ergebnisbericht
+
+Die Ergebnisansicht stellt dar:
+
+- äußere Orientierung je Bild mit `X₀`, `Y₀`, `Z₀`, `κ`, `φ`, `ω` und fester Kamerakonstante
+- Standardabweichungen der Orientierungsparameter
+- ausgeglichene Koordinaten und Standardabweichungen der Übertragungspunkte
+- angepasste Bildkoordinaten
+- `σ₀`, Iterationszahl, Gleichungs- und Unbekanntenzahl
+- Passpunkte als Festwerte
+
+Der Button **CSV-Bericht** erstellt `bba_ausgleichungsbericht.csv` mit Matrixdimensionen und fachlich zugeordneten Beobachtungs-, Orientierungs-, Punkt- und Ergebnistabellen. Der Export enthält die Matrixdimensionen, nicht die vollständigen Einträge von `A`, `P` oder `N`. Die CSV-Datei verwendet Semikolon als Feldtrenner und UTF-8 mit BOM.
+
+## Entwicklung und Qualitätssicherung
+
+### Befehle
+
+```powershell
+npm ci
+npm run dev
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run preview
+docker compose config --quiet
+```
+
+| Skript | Prüfumfang |
+| --- | --- |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript im strikten Modus |
+| `npm test` | Vitest |
+| `npm run build` | Typecheck und Vite-Produktionsbuild |
+| `npm run preview` | Lokale Vorschau des Produktionsbuilds |
+
+### Sphinx-Dokumentation
+
+Technische Dokumentation und Quelltexte liegen unter [`docs/`](./docs/).
+
+```powershell
+python -m pip install -r docs\requirements.txt
+python -m sphinx -W --keep-going -b html docs docs\_build\html
+```
+
+HTML-Einstieg: `docs\_build\html\index.html`
+
+### Java-Regressionstest
+
+`tests/solver.test.ts` lädt die Eingaben aus `Muster/` und vergleicht den TypeScript-Solver mit den Ausgaben aus `Ergebnisse/`. Geprüft werden:
+
+- äußere Orientierungen
+- Koordinaten der Übertragungspunkte
+- angepasste Bildmessungen
+- Standardabweichungen der Unbekannten
+- `σ₀`
+- Iterationszahl
+
+Die gedruckte Dezimalgenauigkeit der Java-Dateien wird im Vergleich berücksichtigt. Für Standardabweichungen gilt zusätzlich eine relative Toleranz von `10⁻⁶`, da der Java-Rechenkern die Normalgleichungen invertiert und der Browser-Solver QR verwendet. Der Test belegt den Vergleich für den gespeicherten Musterdatensatz, nicht für beliebige externe Projekte.
+
+### CI
+
+GitHub Actions führt bei Pushes und Pull Requests `npm ci`, Lint, Typecheck, Tests, Produktionsbuild, Sphinx-HTML-Build, Compose-Konfigurationsprüfung und Docker-Build aus. Workflow: [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+
+## Architektur und Dateien
+
+```text
+Muster/                       Java-kompatible Mustereingaben
+Ergebnisse/                   Java-Referenzausgaben
+legacy/                       Archivierter Java-Desktopstand
+model/                        UML-Modell
+src/App.tsx                   React-Einstieg
+src/domain.ts                 Domänentypen
+src/solver.ts                 TypeScript-Ausgleichung
+src/legacy-view.html          Markup der Anwendungsansicht
+tests/solver.test.ts          Solver- und Java-Regressionstests
+app.js                        UI-Interaktionen, Import, Beispiele, CSV-Export
+styles.css                    Responsives Anwendungsdesign
+Dockerfile                    Build- und Nginx-Laufzeitimage
+compose.yaml                  Lokaler Compose-Dienst
+nginx.conf                    Statische Auslieferung und Sicherheitsheader
+docs/                         Sphinx-Quellen, Abhängigkeiten und Screenshots
+```
+
+## Modellgrenzen
+
+- Keine Selbstkalibrierung, Verzeichnungsparameter oder zusätzlichen inneren Orientierungsparameter
+- Keine individuellen Gewichte, Beobachtungskovarianzen oder robusten Schätzer
+- Passpunkte werden als fehlerfreie Festwerte behandelt
+- Kamerakonstante wird als Festwert behandelt
+- Keine serverseitige Speicherung; importierte Daten verbleiben im Browserarbeitsspeicher
+- Strukturelle Validierung ersetzt keine fachliche Prüfung der Quelldaten, des Datums oder der Messgeometrie
+
+Für reale Messkampagnen sind Einheiten, Winkelkonvention, Koordinatenbezug, Festpunktdatum, Beobachtungsqualität und Ausgleichungsergebnisse unabhängig zu prüfen.
+
+## Fachliche Referenzen
+
+1. Bill Triggs, Philip McLauchlan, Richard Hartley und Andrew Fitzgibbon. [Bundle Adjustment — A Modern Synthesis](https://doi.org/10.1007/3-540-44480-7_21).
+2. Pix4D. [Image acquisition planning](https://support.pix4d.com/hc/en-us/articles/202557459). Allgemeine Hinweise zur Bildüberdeckung; keine projektspezifischen Messwerte.
+3. Java-Referenzdaten: [Muster/](./Muster/), [Ergebnisse/](./Ergebnisse/) und [legacy/](./legacy/).
+
+## Lizenz
+
+Dieses Projekt enthält eine [Apache License 2.0](./LICENSE). Die Lizenzbedingungen stehen vollständig in der Datei `LICENSE`.
