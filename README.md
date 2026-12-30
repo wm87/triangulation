@@ -1,58 +1,68 @@
+<div align="center">
+
 # Photogrammetrische Bündelblockausgleichung
 
-Browseranwendung zur gemeinsamen Ausgleichung von Bildorientierungen und dreidimensionalen Übertragungspunkten. Das Projekt führt einen generischen Java-Rechenkern und dessen Eingabedaten mit einer React-Weboberfläche und einem TypeScript-Solver zusammen.
+**Von Bildpunktmessungen zum nachvollziehbaren 3D-Ergebnis.**
 
-## Motivation
+Eine browserbasierte Fachanwendung zur photogrammetrischen Bündelblockausgleichung.
+Bildorientierungen und Übertragungspunkte werden gemeinsam geschätzt – mit offenem Rechenmodell, reproduzierbaren Beispieldaten und Java-Referenzvergleich.
 
-Die Anwendung macht die Bündelblockausgleichung anhand offengelegter Eingaben, Gleichungs- und Unbekanntendimensionen, Konvergenzkriterien und Ergebnistabellen nachvollziehbar. Der Java-Musterdatensatz dient als feste Referenz für die numerische Gegenprüfung. Zwei zusätzliche synthetische Szenarien zeigen größere Netze und mehrstufige Iterationen, ohne reale Messkampagnen vorzutäuschen.
+[![CI](https://github.com/wm87/triangulation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/triangulation/actions/workflows/ci.yml)
+[![GitHub Pages](https://github.com/wm87/triangulation/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/wm87/triangulation/actions/workflows/pages.yml)
+[![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Apache 2.0](https://img.shields.io/badge/Lizenz-Apache--2.0-3B6C5A?logo=apache&logoColor=white)](LICENSE)
 
-## Screenshots
+### [▶ Live-Demo öffnen](https://wm87.github.io/triangulation/)
 
-### Ablauf und Aufnahmegeometrie
+[![Anwendungsübersicht mit Datensatzauswahl, Modellkennzahlen und Aufnahmegeometrie](docs/screenshots/overview.png)](https://wm87.github.io/triangulation/)
 
-![Übersicht mit Datensatzwahl, Modellkennzahlen und schematischem Flugweg](./docs/screenshots/overview.png)
+</div>
 
-### Ergebnisse des Java-Referenzdatensatzes
+Die Anwendung verbindet einen archivierten Java-Desktopstand und dessen Musterdaten mit einer modernen React-Oberfläche und einem eigenständigen TypeScript-Solver. Sie macht Eingaben, Modellannahmen, Gleichungsdimensionen und Ergebnisse direkt im Browser prüfbar.
 
-![Browserausgleichung mit zwei Iterationen, Standardabweichung und Ergebnistabellen](./docs/screenshots/reference-results.png)
+> [!NOTE]
+> Das Projekt ist eine technische und akademische Referenzanwendung. Es ist keine zertifizierte Vermessungssoftware und ersetzt weder die fachliche Prüfung der Messdaten noch die unabhängige Beurteilung einer realen Ausgleichung.
+
+**Inhalt:** [Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Beispielergebnis](#java-referenzbeispiel) · [Technologie](#technologie) · [Entwicklung](#entwicklung) · [Grenzen](#fachliche-grenzen) · [Lizenz](#lizenz)
+
+## Live-Demo
+
+**<https://wm87.github.io/triangulation/>**
+
+Die Demo läuft vollständig im Browser. Beispieldatensätze wählen, eigene TXT-Dateien laden, die Ausgleichung starten und Ergebnisse als CSV exportieren. Es gibt keinen Anwendungsserver; importierte Dateien werden nicht hochgeladen und beim Neuladen der Seite verworfen.
+
+GitHub Pages stellt den Produktionsbuild aus dem Branch `gh-pages` bereit. Jeder Push nach `main` startet den Pages-Workflow mit Lint, Typecheck, Tests und Produktionsbuild.
 
 ## Funktionen
 
-- Drei wählbare Datensätze, davon zwei deterministisch synthetisch erzeugt
-- Import von `Bilder.txt`, `PassPunkte.txt`, `UPunkte.txt` und `Bildkoordinaten.txt`
-- Kollinearitätsmodell für die Bildprojektion
-- Gemeinsame Schätzung äußerer Orientierungen und Übertragungspunktkoordinaten
-- Festhalten der Passpunkte und Kamerakonstante
-- Ergebnisansichten für Orientierungen, Standardabweichungen, Punkte und angepasste Bildmessungen
-- Durchsuchbare Bildmessungen
-- CSV-Ausgleichungsbericht
+- Drei reproduzierbare Beispieldatensätze, einschließlich des unveränderten Java-Referenzfalls
+- Import von Bild-, Passpunkt-, Übertragungspunkt- und Bildkoordinatendateien
+- Kollinearitätsmodell für die zentrale Bildprojektion
+- Gemeinsame Schätzung der äußeren Bildorientierungen und der 3D-Koordinaten von Übertragungspunkten
+- Festwerte für Passpunkte und Kamerakonstante
+- Ergebnisansichten für Orientierungen, Koordinaten, Standardabweichungen und angepasste Bildmessungen
+- Durchsuchbare Bildmessungen und CSV-Ausgleichungsbericht
 - Responsives Layout für Desktop, Tablet und Mobilgeräte
-- Typecheck, ESLint, Vitest, Java-Referenzvergleich, Sphinx-Dokumentationsbuild und Docker-Build in der CI
+- CI mit ESLint, TypeScript, Vitest, Sphinx und Docker
 
-## Technischer Überblick
+## Java-Referenzbeispiel
 
-| Bereich | Umsetzung |
-| --- | --- |
-| UI | React 19, TypeScript, Vite |
-| Solver | TypeScript im Browser |
-| Projektion | Kollinearitätsgleichungen |
-| Least Squares | Spaltennormierte, spaltenpivotierte Householder-QR-Zerlegung |
-| Beobachtungsgewichtung | `P = I` |
-| Laufzeitcontainer | Nginx 1.31.11 Alpine 3.24 |
-| Build-Container | Node.js 26.15.1 Alpine 3.25 |
-| Lokale Auslieferung | Docker Compose auf `127.0.0.1:8001` |
+Der gespeicherte Java-Musterdatensatz dient als numerischer Regressionstest für den Browser-Solver:
 
-Die React-Einstiegskomponente bindet das HTML-Markup aus `src/legacy-view.html` ein. `app.js` behandelt Oberfläche, Dateiimport, Beispieldatensätze und Export. `src/solver.ts` enthält die aktive numerische Ausgleichung. Der frühere Java-Desktopstand liegt unverändert unter `legacy/java/` und ist archiviert; er wird weder gebaut noch von der Webanwendung ausgeführt. Der Regressionstest vergleicht den TypeScript-Solver mit den gespeicherten Dateien in `Ergebnisse/`.
+| Prüfgröße | Referenzfall |
+| --- | ---: |
+| Bilder | 5 |
+| Bildpunktmessungen | 35 |
+| Skalare Beobachtungsgleichungen | 70 |
+| Unbekannte | 54 |
+| Redundanzgrad | 16 |
+| A-posteriori-Standardabweichung `σ₀` | `0,0002556916024381353 mm` |
+| Ausgewiesene Iterationen | 2 |
 
-## Veröffentlichung
+![Ergebnisse des Java-Referenzdatensatzes mit Iterationen, Standardabweichung und Ergebnistabellen](docs/screenshots/reference-results.png)
 
-GitHub Actions veröffentlicht den Produktionsbuild nach Pushes auf `main` im
-Branch `gh-pages`. Einmalig muss unter Repository Settings → Pages als Quelle
-`Deploy from a branch`, `gh-pages` und `/(root)` gewählt werden. Danach ist
-die Projektseite unter
-[wm87.github.io/triangulation](https://wm87.github.io/triangulation/)
-erreichbar. Der Pages-Workflow führt vor der Veröffentlichung Lint,
-Typecheck, Tests und Produktionsbuild aus.
+Die beiden weiteren Szenarien sind synthetisch und deterministisch. Sie veranschaulichen größere Netze und mehrstufige Iterationen, sind aber weder reale Befliegungen noch Genauigkeitsnachweise.
 
 ## Schnellstart
 
@@ -61,27 +71,27 @@ Typecheck, Tests und Produktionsbuild aus.
 - Node.js `>= 22.12.0`
 - npm `>= 10.0.0`
 
-### Entwicklungsserver
+### Lokal entwickeln
 
 ```powershell
+git clone https://github.com/wm87/triangulation.git
+Set-Location triangulation
 npm ci
 npm run dev
 ```
 
-Vite: [http://localhost:5173](http://localhost:5173)
+Vite stellt die Anwendung unter <http://localhost:5173> bereit.
 
-### Docker Compose
+### Mit Docker Compose starten
 
-Voraussetzung: Docker Engine oder Docker Desktop mit Docker Compose.
+Voraussetzung ist Docker Engine oder Docker Desktop mit Docker Compose.
 
 ```powershell
 docker compose up --build -d
 docker compose ps
 ```
 
-Anwendung: [http://localhost:8001](http://localhost:8001)
-
-Weitere Befehle:
+Die Anwendung ist unter <http://localhost:8001> erreichbar. Weitere Betriebsbefehle:
 
 ```powershell
 docker compose logs -f web
@@ -89,38 +99,35 @@ docker compose restart web
 docker compose down
 ```
 
-Compose bindet den Dienst nur an die lokale Loopback-Adresse `127.0.0.1`. Der Container liefert statische Frontend-Dateien mit Nginx aus. Es gibt keinen Backend-Dienst, keine Datenbank und keine serverseitige Projektspeicherung.
+Der Container bindet an die lokale Loopback-Adresse `127.0.0.1` und liefert statische Frontend-Dateien mit Nginx aus. Es gibt keinen Backend-Dienst, keine Datenbank und keine serverseitige Projektspeicherung.
+
+## Technologie
+
+| Bereich | Umsetzung |
+| --- | --- |
+| Oberfläche | React 19, TypeScript 6, Vite 8 |
+| Solver | TypeScript im Browser |
+| Projektion | Kollinearitätsgleichungen |
+| Least Squares | Spaltennormierte, spaltenpivotierte Householder-QR-Zerlegung |
+| Beobachtungsgewichtung | `P = I` |
+| Laufzeitcontainer | Nginx 1.31.11 auf Alpine 3.24 |
+| Build-Container | Node.js 26.15.1 auf Alpine 3.25 |
+| Lokale Auslieferung | Docker Compose auf `127.0.0.1:8001` |
 
 ## Bedienablauf
 
-1. Einen der drei Beispieldatensätze auswählen oder eigene Dateien importieren.
-2. Für eigene Daten alle vier TXT-Dateien laden.
-3. **Berechnen** ausführen.
-4. Ablauf, Matrizenmodell, Bildmessungen und Ergebnisansicht prüfen.
+1. Einen Beispieldatensatz laden oder eigene Eingabedateien auswählen.
+2. Für eigene Messungen alle vier TXT-Dateien importieren.
+3. **Berechnen** starten.
+4. Ablauf, Matrizenmodell, Bildmessungen und Ergebnisse prüfen.
 5. Den CSV-Bericht bei Bedarf herunterladen.
 
-Die Java-Musterdaten sind beim ersten Laden vorhanden, aber noch nicht berechnet. Die Beispieltasten starten die jeweilige Berechnung unmittelbar. Importierte Dateien verbleiben im Arbeitsspeicher der Browserseite und gehen beim Neuladen verloren. Eine Änderung nach einer Berechnung markiert die bisherigen Ergebnisse als veraltet.
+Die Java-Musterdaten sind beim ersten Laden bereits verfügbar, werden aber nicht automatisch berechnet. Die Beispieltasten starten die jeweilige Berechnung direkt. Nach Änderungen an Eingaben werden vorhandene Ergebnisse als veraltet markiert.
 
-## Beispieldatensätze
+<details>
+<summary><strong>Eingabedateien und Format</strong></summary>
 
-| Beispiel | Bilder | Passpunkte | Übertragungspunkte | Herkunft |
-| --- | ---: | ---: | ---: | --- |
-| 1 | 5 | 5 | 8 | Unveränderte Java-Musterdaten |
-| 2 | 8 | 8 | 30 | Synthetischer Block mit zwei Flugstreifen |
-| 3 | 12 | 12 | 45 | Synthetischer Block mit drei Flugstreifen und gröberen Näherungswerten |
-
-Beispiel 1 enthält 35 Bildpunktmessungen. Das ergibt 70 skalare Beobachtungsgleichungen, 54 Unbekannte und den Redundanzgrad 16. Der Browser-Solver stimmt mit dem Java-Referenzlauf überein:
-
-| Referenzgröße | Java-Ergebnis |
-| --- | ---: |
-| A-posteriori-Standardabweichung `σ₀` | `0,0002556916024381353 mm` |
-| Ausgewiesene Iterationen | 2 |
-
-Beispiel 2 und 3 sind reproduzierbare synthetische Szenarien. Sie sind keine realen Befliegungen und keine Genauigkeitsnachweise. Die grafische Darstellung zeigt eine physische Kamera am Flugzeug und aufeinanderfolgende Bildaufnahmen. Der dargestellte Rückflug ist schematisch und ergänzt keine Messdaten.
-
-## Eingabedateien
-
-Dateien müssen die Endung `.txt` besitzen. Jede Zeile enthält ausschließlich numerische, leerzeichengetrennte Werte. Es sind keine Kopfzeilen, Kommentare oder leeren Zeilen zulässig. Verwende den Punkt als Dezimaltrennzeichen. Eine abschließende neue Zeile ist zulässig.
+Dateien haben die Endung `.txt`. Jede Zeile enthält ausschließlich numerische, leerzeichengetrennte Werte. Kopfzeilen, Kommentare und leere Zeilen sind nicht zulässig. Verwende den Punkt als Dezimaltrennzeichen. Eine abschließende neue Zeile ist zulässig.
 
 | Datei | Spaltenreihenfolge | Einheiten |
 | --- | --- | --- |
@@ -129,27 +136,25 @@ Dateien müssen die Endung `.txt` besitzen. Jede Zeile enthält ausschließlich 
 | `UPunkte.txt` | Punktnummer, Näherungswert `X`, `Y`, `Z` | m |
 | `Bildkoordinaten.txt` | Bildnummer, Punktnummer, `x`, `y` | mm |
 
-Beispiele für gültige Datenzeilen:
-
-`Bilder.txt`
+Beispielzeile in `Bilder.txt`:
 
 ```text
 1 4205 3200 800 0 0 0 -120.013
 ```
 
-`PassPunkte.txt`
+Beispielzeile in `PassPunkte.txt`:
 
 ```text
 1 4206.258 3385.680 200.139
 ```
 
-`UPunkte.txt`
+Beispielzeile in `UPunkte.txt`:
 
 ```text
 1000 4365 3380 200
 ```
 
-`Bildkoordinaten.txt`
+Beispielzeile in `Bildkoordinaten.txt`:
 
 ```text
 1 1000 32.093 35.720
@@ -158,32 +163,35 @@ Beispiele für gültige Datenzeilen:
 ### Nummerierung und Zuordnungen
 
 - Bildnummern sind eindeutige Ganzzahlen, fortlaufend ab `1`.
-- Punktnummern sind eindeutige Ganzzahlen.
+- Punktnummern sind eindeutig.
 - Passpunktnummern liegen im Bereich `1` bis `999`.
 - Übertragungspunktnummern beginnen bei `1000`.
 - Jede Bildnummer in den Beobachtungen muss in `Bilder.txt` vorkommen.
-- Jede Punktnummer in den Beobachtungen muss genau einer Punktdatei zugeordnet sein.
+- Jede beobachtete Punktnummer muss genau einer Punktdatei zugeordnet sein.
 - Jeder Passpunkt und jeder Übertragungspunkt muss mindestens einmal beobachtet sein.
-- Die Zahl der Beobachtungsgleichungen muss größer als die Zahl der Unbekannten sein.
+- Die Anzahl der Beobachtungsgleichungen muss größer als die Anzahl der Unbekannten sein.
 - Die Designmatrix muss vollen Rang besitzen.
 
-## Rechenmodell
+</details>
+
+<details>
+<summary><strong>Rechenmodell und numerische Umsetzung</strong></summary>
 
 ### Parameter und Matrixdimensionen
 
 Für `n` Bilder, `u` Übertragungspunkte und `m` Bildpunktmessungen gilt:
 
 ```text
-Unbekannte q                 = 6n + 3u
+Unbekannte q                    = 6n + 3u
 Skalare Beobachtungsgleichungen = 2m
-Redundanzgrad r              = 2m − q
-Designmatrix A               = 2m × q
-Gewichtsmatrix P             = 2m × 2m
-Normalmatrix N                = q × q
-Zuschlagsvektor δx            = q × 1
+Redundanzgrad r                 = 2m − q
+Designmatrix A                  = 2m × q
+Gewichtsmatrix P                = 2m × 2m
+Normalmatrix N                  = q × q
+Zuschlagsvektor δx              = q × 1
 ```
 
-Jedes Bild trägt sechs Orientierungsunbekannte bei: `X₀`, `Y₀`, `Z₀`, `κ`, `φ` und `ω`. Jeder Übertragungspunkt trägt drei Koordinatenunbekannte bei: `X`, `Y` und `Z`. Die Passpunktkoordinaten und die Kamerakonstante `c` bleiben Festwerte.
+Jedes Bild trägt sechs Orientierungsunbekannte bei: `X₀`, `Y₀`, `Z₀`, `κ`, `φ` und `ω`. Jeder Übertragungspunkt trägt drei Koordinatenunbekannte bei: `X`, `Y` und `Z`. Passpunktkoordinaten und Kamerakonstante `c` bleiben Festwerte.
 
 ### Kollinearitätsgleichungen
 
@@ -194,7 +202,7 @@ x′ = c · R / T
 y′ = c · S / T
 ```
 
-`R`, `S` und `T` sind die Komponenten des mit der Rotationsmatrix transformierten Objektvektors. Die Rotation und Winkelkonvention entsprechen dem Java-Rechenkern. Winkel werden aus Dateien in Grad eingelesen, intern in Radiant verarbeitet und in Ergebnissen wieder in Grad ausgegeben.
+`R`, `S` und `T` sind die Komponenten des mit der Rotationsmatrix transformierten Objektvektors. Rotation und Winkelkonvention entsprechen dem Java-Rechenkern. Winkel werden aus Dateien in Grad eingelesen, intern in Radiant verarbeitet und in Ergebnissen wieder in Grad ausgegeben.
 
 ### Gauß-Markow-Ausgleichung
 
@@ -208,44 +216,41 @@ N · δx = h
 σ₀ = √(vᵀ P v / r)
 ```
 
-`l` ist der Beobachtungswiderspruch, `δx` der Zuschlagsvektor und `v` der Verbesserungsvektor. Die Gewichtsmatrix ist die Einheitsmatrix:
+`l` ist der Beobachtungswiderspruch, `δx` der Zuschlagsvektor und `v` der Verbesserungsvektor. Die Gewichtsmatrix ist die Einheitsmatrix `P = I`. Alle Bildkoordinaten erhalten das gleiche Gewicht; Korrelationen und individuelle Beobachtungsvarianzen werden nicht modelliert.
 
-```text
-P = I
-```
+### Numerik und Abbruchkriterien
 
-Damit erhalten alle Bildkoordinaten das gleiche Gewicht; Korrelationen und individuelle Beobachtungsvarianzen werden nicht modelliert.
-
-### Numerische Umsetzung und Abbruch
-
-- Designmatrix: zentrale numerische Differenzen
+- Designmatrix durch zentrale numerische Differenzen
 - Schrittweite für Koordinatenparameter: `1 × 10⁻³`
 - Schrittweite für Winkelparameter: `1 × 10⁻⁶` Radiant
-- Least Squares: spaltennormierte und spaltenpivotierte Householder-QR-Zerlegung
+- Least Squares mit spaltennormierter und spaltenpivotierter Householder-QR-Zerlegung
 - Die Normalmatrix wird im TypeScript-Solver nicht explizit gebildet.
-- Die Standardabweichungen der Unbekannten werden aus der Kovarianzinformation der finalen QR-Zerlegung und `σ₀` berechnet.
-- Ein Parameterupdate wird verworfen, wenn `σ₀` gegenüber dem vorherigen akzeptierten Lauf steigt.
-- Abbruch bei einer relativen Änderung von `σ₀` kleiner oder gleich `2 × 10⁻⁵`.
-- Der abschließende Stabilisierungsschritt wird nicht zusätzlich zur angezeigten Iterationszahl gezählt.
-- Iterationslimit: 50.
+- Standardabweichungen der Unbekannten werden aus der Kovarianzinformation der finalen QR-Zerlegung und `σ₀` berechnet.
+- Parameterupdates werden verworfen, wenn `σ₀` gegenüber dem vorherigen akzeptierten Lauf steigt.
+- Abbruch bei einer relativen Änderung von `σ₀` kleiner oder gleich `2 × 10⁻⁵`
+- Der abschließende Stabilisierungsschritt wird nicht zur angezeigten Iterationszahl addiert.
+- Iterationslimit: 50
 - Rangdefiziente und unbeobachtbare Parameterblöcke führen zu einer Fehlermeldung.
 
-## Ergebnisbericht
+</details>
 
-Die Ergebnisansicht stellt dar:
+<details>
+<summary><strong>Ergebnisse und CSV-Bericht</strong></summary>
+
+Die Ergebnisansicht enthält:
 
 - äußere Orientierung je Bild mit `X₀`, `Y₀`, `Z₀`, `κ`, `φ`, `ω` und fester Kamerakonstante
 - Standardabweichungen der Orientierungsparameter
 - ausgeglichene Koordinaten und Standardabweichungen der Übertragungspunkte
 - angepasste Bildkoordinaten
-- `σ₀`, Iterationszahl, Gleichungs- und Unbekanntenzahl
+- `σ₀`, Iterationszahl sowie Anzahl der Gleichungen und Unbekannten
 - Passpunkte als Festwerte
 
-Der Button **CSV-Bericht** erstellt `bba_ausgleichungsbericht.csv` mit Matrixdimensionen und fachlich zugeordneten Beobachtungs-, Orientierungs-, Punkt- und Ergebnistabellen. Der Export enthält die Matrixdimensionen, nicht die vollständigen Einträge von `A`, `P` oder `N`. Die CSV-Datei verwendet Semikolon als Feldtrenner und UTF-8 mit BOM.
+**CSV-Bericht** erstellt `bba_ausgleichungsbericht.csv` mit Matrixdimensionen sowie fachlich zugeordneten Beobachtungs-, Orientierungs-, Punkt- und Ergebnistabellen. Der Export enthält die Matrixdimensionen, nicht die vollständigen Einträge von `A`, `P` oder `N`. Die CSV-Datei verwendet Semikolon als Feldtrenner und UTF-8 mit BOM.
 
-## Entwicklung und Qualitätssicherung
+</details>
 
-### Befehle
+## Entwicklung
 
 ```powershell
 npm ci
@@ -258,43 +263,35 @@ npm run preview
 docker compose config --quiet
 ```
 
-| Skript | Prüfumfang |
+| Befehl | Prüfumfang |
 | --- | --- |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript im strikten Modus |
-| `npm test` | Vitest |
+| `npm test` | Vitest und Java-Referenzvergleich |
 | `npm run build` | Typecheck und Vite-Produktionsbuild |
 | `npm run preview` | Lokale Vorschau des Produktionsbuilds |
 
-### Sphinx-Dokumentation
+### CI und Dokumentation
 
-Technische Dokumentation und Quelltexte liegen unter [`docs/`](./docs/).
+GitHub Actions führt bei Pushes und Pull Requests `npm ci`, Lint, Typecheck, Tests, Produktionsbuild, Sphinx-HTML-Build, Compose-Konfigurationsprüfung und Docker-Build aus. Der Pages-Workflow veröffentlicht den geprüften Produktionsbuild nach `gh-pages`.
+
+Die technische Dokumentation und ihre Quellen liegen unter [`docs/`](docs/). Mit installierten Abhängigkeiten lässt sie sich so bauen:
 
 ```powershell
 python -m pip install -r docs\requirements.txt
 python -m sphinx -W --keep-going -b html docs docs\_build\html
 ```
 
-HTML-Einstieg: `docs\_build\html\index.html`
-
 ### Java-Regressionstest
 
-`tests/solver.test.ts` lädt die Eingaben aus `Muster/` und vergleicht den TypeScript-Solver mit den Ausgaben aus `Ergebnisse/`. Geprüft werden:
+`tests/solver.test.ts` lädt Eingaben aus `Muster/` und vergleicht den TypeScript-Solver mit den Referenzausgaben unter `Ergebnisse/`. Geprüft werden äußere Orientierungen, Übertragungspunktkoordinaten, angepasste Bildmessungen, Standardabweichungen, `σ₀` und Iterationszahl. Die gedruckte Dezimalgenauigkeit der Java-Dateien wird im Vergleich berücksichtigt. Für Standardabweichungen gilt zusätzlich eine relative Toleranz von `10⁻⁶`, da der Java-Rechenkern Normalgleichungen invertiert und der Browser-Solver QR verwendet. Der Test belegt den Vergleich für den gespeicherten Musterdatensatz, nicht für beliebige externe Projekte.
 
-- äußere Orientierungen
-- Koordinaten der Übertragungspunkte
-- angepasste Bildmessungen
-- Standardabweichungen der Unbekannten
-- `σ₀`
-- Iterationszahl
+## Architektur
 
-Die gedruckte Dezimalgenauigkeit der Java-Dateien wird im Vergleich berücksichtigt. Für Standardabweichungen gilt zusätzlich eine relative Toleranz von `10⁻⁶`, da der Java-Rechenkern die Normalgleichungen invertiert und der Browser-Solver QR verwendet. Der Test belegt den Vergleich für den gespeicherten Musterdatensatz, nicht für beliebige externe Projekte.
+Die React-Einstiegskomponente bindet das Markup aus `src/legacy-view.html` ein. `app.js` behandelt Oberfläche, Dateiimport, Beispieldatensätze und Export. `src/solver.ts` enthält die aktive numerische Ausgleichung. Der frühere Java-Desktopstand liegt archiviert unter `legacy/java/`; er wird weder gebaut noch von der Webanwendung ausgeführt.
 
-### CI
-
-GitHub Actions führt bei Pushes und Pull Requests `npm ci`, Lint, Typecheck, Tests, Produktionsbuild, Sphinx-HTML-Build, Compose-Konfigurationsprüfung und Docker-Build aus. Workflow: [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
-
-## Architektur und Dateien
+<details>
+<summary><strong>Projektstruktur</strong></summary>
 
 ```text
 Muster/                       Java-kompatible Mustereingaben
@@ -306,20 +303,21 @@ src/domain.ts                 Domänentypen
 src/solver.ts                 TypeScript-Ausgleichung
 src/legacy-view.html          Markup der Anwendungsansicht
 tests/solver.test.ts          Solver- und Java-Regressionstests
-app.js                        UI-Interaktionen, Import, Beispiele, CSV-Export
+app.js                        UI, Import, Beispiele und CSV-Export
 styles.css                    Responsives Anwendungsdesign
 Dockerfile                    Build- und Nginx-Laufzeitimage
 compose.yaml                  Lokaler Compose-Dienst
 nginx.conf                    Statische Auslieferung und Sicherheitsheader
-docs/                         Sphinx-Quellen, Abhängigkeiten und Screenshots
+docs/                         Sphinx-Quellen und Screenshots
 ```
 
-## Modellgrenzen
+</details>
+
+## Fachliche Grenzen
 
 - Keine Selbstkalibrierung, Verzeichnungsparameter oder zusätzlichen inneren Orientierungsparameter
 - Keine individuellen Gewichte, Beobachtungskovarianzen oder robusten Schätzer
-- Passpunkte werden als fehlerfreie Festwerte behandelt
-- Kamerakonstante wird als Festwert behandelt
+- Passpunkte und Kamerakonstante werden als Festwerte behandelt
 - Keine serverseitige Speicherung; importierte Daten verbleiben im Browserarbeitsspeicher
 - Strukturelle Validierung ersetzt keine fachliche Prüfung der Quelldaten, des Datums oder der Messgeometrie
 
@@ -328,9 +326,9 @@ Für reale Messkampagnen sind Einheiten, Winkelkonvention, Koordinatenbezug, Fes
 ## Fachliche Referenzen
 
 1. Bill Triggs, Philip McLauchlan, Richard Hartley und Andrew Fitzgibbon. [Bundle Adjustment — A Modern Synthesis](https://doi.org/10.1007/3-540-44480-7_21).
-2. Pix4D. [Image acquisition planning](https://support.pix4d.com/hc/en-us/articles/202557459). Allgemeine Hinweise zur Bildüberdeckung; keine projektspezifischen Messwerte.
-3. Java-Referenzdaten: [Muster/](./Muster/), [Ergebnisse/](./Ergebnisse/) und [legacy/](./legacy/).
+2. Pix4D. [Image acquisition planning](https://support.pix4d.com/hc/en-us/articles/202557459). Allgemeine Hinweise zur Bildüberdeckung, keine projektspezifischen Messwerte.
+3. Java-Referenzdaten: [`Muster/`](Muster/), [`Ergebnisse/`](Ergebnisse/) und [`legacy/`](legacy/).
 
 ## Lizenz
 
-Dieses Projekt enthält eine [Apache License 2.0](./LICENSE). Die Lizenzbedingungen stehen vollständig in der Datei `LICENSE`.
+Dieses Projekt steht unter der [Apache License 2.0](LICENSE).
