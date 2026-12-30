@@ -47,11 +47,12 @@ Die React-Einstiegskomponente bindet das HTML-Markup aus `src/legacy-view.html` 
 ## Veröffentlichung
 
 GitHub Actions veröffentlicht den Produktionsbuild nach Pushes auf `main` im
-Branch `gh-pages`. Die Projektseite ist unter
+Branch `gh-pages`. Einmalig muss unter Repository Settings → Pages als Quelle
+`Deploy from a branch`, `gh-pages` und `/(root)` gewählt werden. Danach ist
+die Projektseite unter
 [wm87.github.io/triangulation](https://wm87.github.io/triangulation/)
 erreichbar. Der Pages-Workflow führt vor der Veröffentlichung Lint,
-Typecheck, Tests und Produktionsbuild aus und richtet die Pages-Quelle auf
-`gh-pages` ein.
+Typecheck, Tests und Produktionsbuild aus.
 
 ## Schnellstart
 

@@ -100,8 +100,10 @@ Vite-Produktionsbuild bei Pushes auf ``main`` und manuell über
 ``workflow_dispatch``. Vor der Veröffentlichung laufen Lint, Typecheck,
 Vitest und der Produktionsbuild. Vite erhält für das Projektverzeichnis
 ``/triangulation/`` die entsprechende Asset-Basis. Der Workflow überträgt
-nur ``dist/`` in den Branch ``gh-pages`` und richtet die Pages-Quelle des
-Repositories auf diesen Branch aus. Die öffentliche URL lautet
+nur ``dist/`` in den Branch ``gh-pages``. Einmalig muss in den
+Repository-Einstellungen unter **Settings → Pages → Build and deployment**
+die Quelle **Deploy from a branch**, Branch ``gh-pages`` und Verzeichnis
+``/(root)`` ausgewählt werden. Die öffentliche URL lautet danach
 ``https://wm87.github.io/triangulation/``.
 
 Continuous Integration
